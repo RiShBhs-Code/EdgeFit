@@ -1,0 +1,20 @@
+{"id":"city-01","prompt":"Extract the city from this note. Reply with only the city. Note: The conference is in Kyoto this year.","expected":"Kyoto"}
+{"id":"city-02","prompt":"Extract the city from this note. Reply with only the city. Note: We moved the meeting to Nairobi.","expected":"Nairobi"}
+{"id":"city-03","prompt":"Extract the city from this note. Reply with only the city. Note: The train arrives in Lisbon at noon.","expected":"Lisbon"}
+{"id":"city-04","prompt":"Extract the city from this note. Reply with only the city. Note: Please ship the samples to Toronto.","expected":"Toronto"}
+{"id":"city-05","prompt":"Extract the city from this note. Reply with only the city. Note: Our next stop is Osaka.","expected":"Osaka"}
+{"id":"city-06","prompt":"Extract the city from this note. Reply with only the city. Note: The new office is located in Helsinki.","expected":"Helsinki"}
+{"id":"city-07","prompt":"Extract the city from this note. Reply with only the city. Note: The workshop will take place in Accra.","expected":"Accra"}
+{"id":"city-08","prompt":"Extract the city from this note. Reply with only the city. Note: We booked a hotel in Vancouver.","expected":"Vancouver"}
+{"id":"city-09","prompt":"Extract the city from this note. Reply with only the city. Note: The flight diverts through Doha.","expected":"Doha"}
+{"id":"city-10","prompt":"Extract the city from this note. Reply with only the city. Note: Send the signed copy to Prague.","expected":"Prague"}
+{"id":"city-11","prompt":"Extract the city from this note. Reply with only the city. Note: My colleagues are visiting Medellin next week.","expected":"Medellin"}
+{"id":"city-12","prompt":"Extract the city from this note. Reply with only the city. Note: The delivery address is in Boston.","expected":"Boston"}
+{"id":"city-13","prompt":"Extract the city from this note. Reply with only the city. Note: We will present the results in Tallinn.","expected":"Tallinn"}
+{"id":"city-14","prompt":"Extract the city from this note. Reply with only the city. Note: Their support team works from Manila.","expected":"Manila"}
+{"id":"city-15","prompt":"Extract the city from this note. Reply with only the city. Note: The museum visit in Florence starts at ten.","expected":"Florence"}
+{"id":"city-16","prompt":"Extract the city from this note. Reply with only the city. Note: The package is waiting in Reykjavik.","expected":"Reykjavik"}
+{"id":"city-17","prompt":"Extract the city from this note. Reply with only the city. Note: We will reconnect when I reach Mumbai.","expected":"Mumbai"}
+{"id":"city-18","prompt":"Extract the city from this note. Reply with only the city. Note: Please reserve a room in Montreal.","expected":"Montreal"}
+{"id":"city-19","prompt":"Extract the city from this note. Reply with only the city. Note: The ferry departs from Auckland.","expected":"Auckland"}
+{"id":"city-20","prompt":"Extract the city from this note. Reply with only the city. Note: Their research group is based in Zurich.","expected":"Zurich"}
