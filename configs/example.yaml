@@ -1,17 +1,14 @@
 # Replace paths with local files before running. Model paths resolve from this file.
-llama_cli: llama-cli
 task_file: ../tasks/extraction.jsonl
 output_dir: ../results
 seed: 42
 n_ctx: 2048
 n_predict: 96
+n_gpu_layers: 99
 device_profile:
   label: desktop-nvidia-12gb
   expected_vram_gib: 12
 models:
-  - name: replace-with-model-name
+  - name: example-model
     quantization: Q4_K_M
     path: ../models/model-Q4_K_M.gguf
-  - name: replace-with-model-name
-    quantization: Q8_0
-    path: ../models/model-Q8_0.gguf

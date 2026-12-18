@@ -11,7 +11,7 @@ cd edgefit
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-# Edit configs/example.yaml with your llama-cli and GGUF model paths.
+# Copy .env.example to .env and set your local llama.cpp and model paths there.
 edgefit bench --config configs/example.yaml
 edgefit report results/
 pytest
@@ -20,7 +20,7 @@ ruff check .
 
 On macOS/Linux, create/activate the venv with `python3.11 -m venv .venv` and `source .venv/bin/activate`.
 
-The example config expects one model file for each quantization. Paths are resolved relative to `configs/example.yaml`. The task set is a 20-example city extraction evaluation. Each `bench` run writes one JSON file per model. Peak RAM/VRAM are currently recorded as null because continuous memory sampling is not implemented; time to first token uses llama.cpp's prompt-evaluation timing as a proxy.
+Copy `.env.example` to `.env` and set your local llama.cpp executable and model file paths. `.env` is ignored by Git. Model paths in `.env` are resolved relative to the repository root unless absolute. The task set is a 20-example city extraction evaluation. Each `bench` run writes one JSON file per model.
 
 ## Sample report
 

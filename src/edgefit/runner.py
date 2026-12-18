@@ -5,6 +5,9 @@ import json
 import platform
 import shlex
 import subprocess
+import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -54,6 +57,8 @@ def _run_case(
         str(config.n_predict),
         "-c",
         str(config.n_ctx),
+        "-ngl",
+        str(config.n_gpu_layers),
         "--seed",
         str(config.seed),
         "--simple-io",
@@ -80,11 +85,45 @@ def run_benchmark(config: BenchmarkConfig, process: ProcessRunner = subprocess.r
         predictions = []
         scores = []
         timings = []
-        for case in cases:
-            prediction, metric = _run_case(config.llama_cli, model, case["prompt"], config, process)
-            predictions.append({"id": case["id"], "output": prediction})
-            scores.append(score_exact_match(prediction, str(case["expected"])))
-            timings.append(metric)
+        command = [*shlex.split(config.llama_server), "-m", str(model.path), "--host", "127.0.0.1", "--port", "8080", "-c", str(config.n_ctx), "-ngl", str(config.n_gpu_layers), "--seed", str(config.seed)]
+        server = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            endpoint = "http://127.0.0.1:8080"
+            for _ in range(600):
+                if server.poll() is not None:
+                    raise RuntimeError("llama-server exited during startup; verify its model and GPU options")
+                try:
+                    urllib.request.urlopen(endpoint + "/health", timeout=1).close()
+                    break
+                except (OSError, urllib.error.URLError):
+                    time.sleep(1)
+            else:
+                raise RuntimeError("Timed out waiting for llama-server to load the model")
+            for index, case in enumerate(cases, 1):
+                payload = json.dumps({"prompt": case["prompt"], "n_predict": config.n_predict, "seed": config.seed, "temperature": 0, "cache_prompt": False}).encode()
+                request = urllib.request.Request(endpoint + "/completion", data=payload, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(request, timeout=600) as response:
+                    data = json.loads(response.read())
+                prediction = str(data.get("content", "")).strip()
+                server_timing = data.get("timings") or {}
+                prompt_tps = server_timing.get("prompt_per_second")
+                generation_tps = server_timing.get("predicted_per_second")
+                prompt_ms = server_timing.get("prompt_ms")
+                timings.append({
+                    "prompt_tokens_per_second": _as_float(prompt_tps),
+                    "generation_tokens_per_second": _as_float(generation_tps),
+                    "time_to_first_token_ms": _as_float(prompt_ms),
+                })
+                predictions.append({"id": case["id"], "output": prediction})
+                scores.append(score_exact_match(prediction, str(case["expected"])))
+                print(f"[{index}/{len(cases)}] {case['id']} complete", flush=True)
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
         result = {
             "schema_version": 1,
             "run_id": (
@@ -133,3 +172,10 @@ def run_benchmark(config: BenchmarkConfig, process: ProcessRunner = subprocess.r
 def _mean(values: Any) -> float | None:
     present = [value for value in values if value is not None]
     return round(sum(present) / len(present), 3) if present else None
+
+
+def _as_float(value: Any) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None

@@ -25,6 +25,8 @@ class BenchmarkConfig:
     n_ctx: int
     n_predict: int
     device_profile: dict[str, Any]
+    n_gpu_layers: int = 0
+    llama_server: str = "llama-server"
 
 
 def load_config(path: str | Path) -> BenchmarkConfig:
@@ -37,12 +39,24 @@ def load_config(path: str | Path) -> BenchmarkConfig:
     if not isinstance(raw, dict):
         raise ValueError("Config must be a YAML mapping")
     base = source.parent
+    env_file = base.parent / ".env"
+    env = _read_env(env_file)
 
     def file_path(value: str) -> Path:
         candidate = Path(value).expanduser()
         return candidate if candidate.is_absolute() else (base / candidate).resolve()
 
+    def env_file_path(value: str) -> Path:
+        candidate = Path(value).expanduser()
+        return candidate if candidate.is_absolute() else (base.parent / candidate).resolve()
+
     entries = raw.get("models")
+    if env.get("EDGEFIT_MODEL_PATH"):
+        entries = [{
+            "name": env.get("EDGEFIT_MODEL_NAME", "model"),
+            "quantization": env.get("EDGEFIT_MODEL_QUANTIZATION", "Q4_K_M"),
+            "path": str(env_file_path(env["EDGEFIT_MODEL_PATH"])),
+        }]
     if not isinstance(entries, list) or not entries:
         raise ValueError("Config must contain at least one model")
     models = []
@@ -62,9 +76,25 @@ def load_config(path: str | Path) -> BenchmarkConfig:
         models=tuple(models),
         task_file=task_file,
         output_dir=file_path(str(raw.get("output_dir", "../results"))),
-        llama_cli=str(raw.get("llama_cli", "llama-cli")),
+        llama_cli=env.get("LLAMA_CLI", str(raw.get("llama_cli", "llama-cli"))),
         seed=int(raw.get("seed", 42)),
         n_ctx=int(raw.get("n_ctx", 2048)),
         n_predict=int(raw.get("n_predict", 128)),
         device_profile=profile,
+        n_gpu_layers=int(raw.get("n_gpu_layers", 0)),
+        llama_server=env.get("LLAMA_SERVER", str(raw.get("llama_server", "llama-server"))),
     )
+
+
+def _read_env(path: Path) -> dict[str, str]:
+    """Read simple KEY=VALUE entries without requiring a dotenv dependency."""
+    if not path.exists():
+        return {}
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip("\"'")
+    return values

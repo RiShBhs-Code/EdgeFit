@@ -1,4 +1,6 @@
 .venv/
+.env
+models/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -8,3 +10,4 @@ results/*.json
 dist/
 build/
 *.egg-info/
+
